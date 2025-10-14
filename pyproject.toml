@@ -27,7 +27,7 @@ test = [
 ]
 
 [tool.pytest.ini_options]
-addopts = "-q -ra"
+addopts = "-v -ra --tb=short"
 testpaths = ["tests"]
 
 [build-system]
