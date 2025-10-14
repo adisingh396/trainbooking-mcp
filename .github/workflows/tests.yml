@@ -1,0 +1,43 @@
+name: tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+
+      - name: Set up Python virtual environment
+        run: |
+          uv venv
+          echo ".venv/bin" >> $GITHUB_PATH
+
+      - name: Install dependencies (with test extras)
+        run: |
+          uv pip install -e .[test]
+
+      - name: Run unit tests
+        run: |
+          tools/test-unit || bash tools/test-unit
+
+      - name: Run backend tests
+        env:
+          x-api-key: dummy
+          Cookie: dummy
+        run: |
+          tools/test-backend || bash tools/test-backend
+

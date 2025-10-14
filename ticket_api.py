@@ -182,7 +182,7 @@ def loadsesion(req:OTPRequest):
         else:
             return {"Error": "Can't save session!"}
 @app.get("/trainsearch/", summary="Search for trains")
-def trainSearch(from_stn:str=Query(..., description="Source station code", example="LKO"), to_stn:str=Query(..., description="Destination station code", example="GZB"), date:str=Query(..., description="Date in dd-mm-yyyy", example="29-09-2025")):
+def trainSearch(from_stn:str=Query(..., description="Source station code", examples="LKO"), to_stn:str=Query(..., description="Destination station code", examples="GZB"), date:str=Query(..., description="Date in dd-mm-yyyy", examples="29-09-2025")):
     session_data = load_session()
     if not session_data:
         return "OTP"
