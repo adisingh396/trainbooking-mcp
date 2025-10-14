@@ -31,13 +31,11 @@ jobs:
           uv pip install -e .[test]
 
       - name: Run unit tests
-        run: |
-          tools/test-unit || bash tools/test-unit
+        run: bash tools/test-unit
 
       - name: Run backend tests
         env:
           x-api-key: dummy
           Cookie: dummy
-        run: |
-          tools/test-backend || bash tools/test-backend
+        run: bash tools/test-backend
 
