@@ -4,6 +4,7 @@ import json
 import uvicorn
 import httpx
 import redis
+import os
 app = FastAPI()
 
 try:
@@ -57,8 +58,8 @@ async def trainsearch(train_name:str):
 async def traininfo(train_name: str | None= None):
     url = "https://railradar.in/api/v1/trains/live-map"
     headers = {
-        'x-api-key': 'rri_eyJleHAiOjE4MTgzNTA5MDM1OTMsImlhdCI6MTc1ODM1MDkwMzU5MywidHlwZSI6ImludGVybmFsIiwicm5kIjoiYWJjZGVmZ2hqaWtsIn0=_ODUzN2NmMTZhZjAzNDgyYzZjYzIyOWRiYjQ2NmFmOWFmMTk0M2NhZjE2OTg4YjMyY2NmZWUzZjRjZGQ2OGRkMw==',
-        'Cookie': 'user_id=ca319a54450a46e7929a2b79a31592c8'
+        'x-api-key': os.getenv("x-api-key"),
+        'Cookie': os.getenv("Cookie")
     }
     if CACHE_ENABLED:
         cached_result = cachedata('GET', [f"traininfo:{train_name}",''])

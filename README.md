@@ -56,7 +56,7 @@ Next, add the following JSON configuration. Make sure to replace the placeholder
 ```json
 {
   "mcpServers": {
-    "weather": {
+    "traininfo": {
       "command": "uv",
       "args": [
         "--directory",
@@ -68,7 +68,6 @@ Next, add the following JSON configuration. Make sure to replace the placeholder
   }
 }
 ```
-**Note:** The name `"weather"` is how you'll invoke the tool, but Claude will often use it automatically when your query is relevant.
 
 ### Running the Project
 
