@@ -1,4 +1,5 @@
 import hashlib
+from pathlib import Path
 from fastapi import FastAPI 
 import json
 import uvicorn
@@ -42,9 +43,12 @@ def cachedata(method, content:list):
 async def trainsearch(train_name:str):
     if CACHE_ENABLED:
         cached_result = cachedata('GET', [f"search:{train_name}",''])
-        if cached_result:
+        if cached_result is not False:
             return cached_result
-    with open("livedata.json") as e:
+    snapshot = Path("livedata.json")
+    if not snapshot.is_file():
+        snapshot = Path(__file__).with_name("livedata.json")
+    with snapshot.open(encoding="utf-8") as e:
         content = e.read()
         content = json.loads(content)
         content = content['data']
@@ -70,7 +74,7 @@ async def traininfo(train_name: str | None= None):
         response.raise_for_status()
     data = response.json()
     ready_data = json.dumps(data, indent=4)
-    with open ("livedata.json", 'w') as e:
+    with open("livedata.json", "w", encoding="utf-8") as e:
         e.write(ready_data)
 
     data = data['data']

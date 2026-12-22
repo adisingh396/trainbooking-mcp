@@ -1,4 +1,5 @@
-import os
+import json
+from urllib.parse import quote
 import sys
 from pathlib import Path
 import types
@@ -38,7 +39,7 @@ def test_trainsearch_matches_from_cache_or_file(tmp_path, monkeypatch):
         ]
     }
     tmp_file = tmp_path / "livedata.json"
-    tmp_file.write_text(__import__("json").dumps(tiny))
+    tmp_file.write_text(json.dumps(tiny))
 
     monkeypatch.chdir(tmp_path)
 
@@ -52,3 +53,23 @@ def test_trainsearch_matches_from_cache_or_file(tmp_path, monkeypatch):
     data = resp.json()
     assert any("Shatabdi" in name for name in data)
 
+
+
+def test_cached_empty_result_skips_file(tmp_path, monkeypatch):
+    mod, app = import_app("livedata")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(mod, "CACHE_ENABLED", True)
+    monkeypatch.setattr(mod, "cachedata", lambda method, content: [])
+    assert TestClient(app).get("/trainsearch/absent").json() == []
+
+
+def test_search_uses_bundled_snapshot_outside_project(tmp_path, monkeypatch):
+    mod, app = import_app("livedata")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(mod, "CACHE_ENABLED", False)
+    module_dir = tmp_path / "backend"
+    module_dir.mkdir()
+    monkeypatch.setattr(mod, "__file__", str(module_dir / "livedata.py"))
+    name = "Gomti Express"
+    (module_dir / "livedata.json").write_text(json.dumps({"data": [{"train_name": name}]}))
+    assert name in TestClient(app).get("/trainsearch/" + quote(name, safe="")).json()
